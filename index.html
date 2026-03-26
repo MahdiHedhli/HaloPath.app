@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HaloPath — Privacy-First Family Route Intelligence</title>
+<meta name="description" content="HaloPath is a zero-telemetry, end-to-end encrypted family location app for iOS and Apple Watch. Know where your family is without giving up your data.">
+<meta property="og:title" content="HaloPath — Privacy-First Family Route Intelligence">
+<meta property="og:description" content="Zero-telemetry family location sharing. End-to-end encrypted. Built on Apple CloudKit. No backend servers. No third-party SDKs.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" href="assets/HaloPath-Icon-60.png">
+<style>
+  /* ===== RESET & BASE ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --midnight: #0A1428;
+    --deep-slate: #0E1E38;
+    --navy-mid: #1A2D4A;
+    --cyan: #00F5FF;
+    --cyan-dim: rgba(0, 245, 255, 0.15);
+    --cyan-glow: rgba(0, 245, 255, 0.25);
+    --amber: #FFB74D;
+    --white: #F0F4F8;
+    --white-70: rgba(240, 244, 248, 0.7);
+    --white-50: rgba(240, 244, 248, 0.5);
+    --font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+    --mono: 'SF Mono', 'Fira Code', monospace;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font);
+    background: var(--midnight);
+    color: var(--white);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  img { max-width: 100%; height: auto; }
+
+  /* ===== NAV ===== */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 40px;
+    background: rgba(10, 20, 40, 0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(0, 245, 255, 0.08);
+  }
+  .nav-brand {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 20px; font-weight: 700; letter-spacing: -0.3px;
+  }
+  .nav-brand img { width: 36px; height: 36px; border-radius: 8px; }
+  .nav-brand span { color: var(--cyan); }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a { color: var(--white-70); font-size: 14px; font-weight: 500; letter-spacing: 0.3px; text-transform: uppercase; }
+  .nav-links a:hover { color: var(--cyan); text-decoration: none; }
+  .nav-cta {
+    padding: 8px 20px; border-radius: 20px;
+    background: var(--cyan); color: var(--midnight);
+    font-size: 14px; font-weight: 600; letter-spacing: 0.2px;
+    transition: opacity 0.2s;
+  }
+  .nav-cta:hover { opacity: 0.85; text-decoration: none; }
+
+  /* ===== HERO ===== */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 120px 24px 80px;
+    position: relative;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: 50%; left: 50%;
+    width: 600px; height: 600px;
+    transform: translate(-50%, -55%);
+    background: radial-gradient(circle, rgba(0, 245, 255, 0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-icon { width: 120px; height: 120px; border-radius: 28px; margin-bottom: 32px; position: relative; z-index: 1; }
+  .hero h1 {
+    font-size: clamp(48px, 6vw, 80px); font-weight: 800;
+    letter-spacing: -2px; line-height: 1.05; margin-bottom: 12px;
+    position: relative; z-index: 1;
+  }
+  .hero h1 span { color: var(--cyan); }
+  .hero-tagline {
+    font-size: clamp(18px, 2.5vw, 24px); color: var(--white-70);
+    max-width: 600px; margin-bottom: 40px; font-weight: 400;
+    position: relative; z-index: 1;
+  }
+  .hero-badges { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; position: relative; z-index: 1; }
+  .badge-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 14px 28px; border-radius: 12px;
+    background: var(--deep-slate); border: 1px solid var(--navy-mid);
+    color: var(--white); font-size: 16px; font-weight: 600;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .badge-btn:hover { border-color: var(--cyan); background: rgba(0, 245, 255, 0.05); text-decoration: none; }
+  .badge-btn .badge-icon { font-size: 22px; }
+  .badge-btn .badge-sub { font-size: 11px; color: var(--white-50); display: block; font-weight: 400; }
+
+  /* ===== SECTIONS ===== */
+  section { padding: 100px 24px; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  .section-label {
+    font-size: 12px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--cyan); margin-bottom: 12px;
+  }
+  .section-title {
+    font-size: clamp(32px, 4vw, 48px); font-weight: 800;
+    letter-spacing: -1px; line-height: 1.1; margin-bottom: 20px;
+  }
+  .section-desc { font-size: 18px; color: var(--white-70); max-width: 640px; margin-bottom: 56px; }
+
+  /* ===== PRIVACY FIRST (story section) ===== */
+  .story-section { background: var(--deep-slate); border-top: 1px solid rgba(0,245,255,0.06); border-bottom: 1px solid rgba(0,245,255,0.06); }
+  .story-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  .story-quote {
+    font-size: 20px; font-style: italic; line-height: 1.7;
+    color: var(--white-70); border-left: 3px solid var(--cyan);
+    padding-left: 24px;
+  }
+  .story-attrib { margin-top: 16px; font-size: 14px; color: var(--cyan); font-style: normal; font-weight: 600; }
+  .story-stats { display: flex; flex-direction: column; gap: 24px; }
+  .stat-card {
+    padding: 24px 28px; border-radius: 16px;
+    background: var(--midnight); border: 1px solid rgba(0,245,255,0.1);
+  }
+  .stat-value { font-size: 36px; font-weight: 800; color: var(--cyan); letter-spacing: -1px; }
+  .stat-label { font-size: 14px; color: var(--white-70); margin-top: 4px; }
+
+  /* ===== FEATURES ===== */
+  .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .feature-card {
+    padding: 32px; border-radius: 16px;
+    background: var(--deep-slate); border: 1px solid rgba(0,245,255,0.08);
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .feature-card:hover { border-color: rgba(0,245,255,0.25); transform: translateY(-2px); }
+  .feature-icon { font-size: 32px; margin-bottom: 16px; }
+  .feature-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .feature-desc { font-size: 14px; color: var(--white-70); line-height: 1.6; }
+
+  /* ===== HOW IT WORKS ===== */
+  .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; counter-reset: step; }
+  .step-card { position: relative; padding: 32px; padding-top: 48px; border-radius: 16px; background: var(--deep-slate); border: 1px solid rgba(0,245,255,0.08); }
+  .step-card::before {
+    counter-increment: step; content: counter(step);
+    position: absolute; top: -18px; left: 32px;
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--cyan); color: var(--midnight);
+    font-size: 16px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .step-desc { font-size: 14px; color: var(--white-70); line-height: 1.6; }
+
+  /* ===== PRIVACY PILLARS ===== */
+  .pillars-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+  .pillar-card {
+    padding: 32px; border-radius: 16px;
+    background: var(--deep-slate); border: 1px solid rgba(0,245,255,0.08);
+  }
+  .pillar-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .pillar-icon { font-size: 24px; }
+  .pillar-title { font-size: 18px; font-weight: 700; }
+  .pillar-desc { font-size: 14px; color: var(--white-70); line-height: 1.6; }
+
+  /* ===== CTA ===== */
+  .cta-section { text-align: center; position: relative; }
+  .cta-section::before {
+    content: '';
+    position: absolute; top: 50%; left: 50%;
+    width: 500px; height: 500px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(0, 245, 255, 0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cta-title { font-size: clamp(32px, 4vw, 48px); font-weight: 800; letter-spacing: -1px; margin-bottom: 16px; position: relative; }
+  .cta-desc { font-size: 18px; color: var(--white-70); max-width: 500px; margin: 0 auto 40px; position: relative; }
+  .cta-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 16px 36px; border-radius: 14px;
+    background: var(--cyan); color: var(--midnight);
+    font-size: 18px; font-weight: 700;
+    transition: opacity 0.2s; position: relative;
+  }
+  .cta-btn:hover { opacity: 0.85; text-decoration: none; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    padding: 40px 24px; text-align: center;
+    border-top: 1px solid rgba(0,245,255,0.06);
+    font-size: 13px; color: var(--white-50);
+  }
+  footer a { color: var(--white-70); }
+  .footer-links { display: flex; gap: 24px; justify-content: center; margin-bottom: 12px; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    nav { padding: 12px 20px; }
+    .nav-links { display: none; }
+    .story-grid { grid-template-columns: 1fr; gap: 40px; }
+    .features-grid, .steps-grid { grid-template-columns: 1fr; }
+    .pillars-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <img src="assets/HaloPath-Icon-120.png" alt="HaloPath">
+    Halo<span>Path</span>
+  </div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#privacy">Privacy</a>
+    <a href="#how-it-works">How It Works</a>
+  </div>
+  <a class="nav-cta" href="#download">Download</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <img class="hero-icon" src="assets/HaloPath-Icon-512.png" alt="HaloPath Icon">
+  <h1>Halo<span>Path</span></h1>
+  <p class="hero-tagline">Know where your family is. Without giving up your data.</p>
+  <div class="hero-badges">
+    <a class="badge-btn" href="#">
+      <span class="badge-icon"></span>
+      <div><span class="badge-sub">Download on the</span>App Store</div>
+    </a>
+    <a class="badge-btn" href="#">
+      <span class="badge-icon">&#x231A;</span>
+      <div><span class="badge-sub">Available for</span>Apple Watch</div>
+    </a>
+  </div>
+</div>
+
+<!-- ORIGIN STORY -->
+<section class="story-section">
+  <div class="container">
+    <div class="section-label">Why HaloPath Exists</div>
+    <div class="story-grid">
+      <div>
+        <p class="story-quote">
+          I'm a father with a cybersecurity background. When I went looking for an app to know where my kids were, I found dozens of options &mdash; and I didn't fully trust a single one. They monetized location data, ran opaque backend servers, or buried tracking in ad-tech SDKs.
+          <br><br>
+          So I built it. HaloPath is zero-telemetry, end-to-end encrypted, and the software never possesses your location keys.
+        </p>
+        <div class="story-attrib">&mdash; Mahdi Hedhli, Founder</div>
+      </div>
+      <div class="story-stats">
+        <div class="stat-card">
+          <div class="stat-value">Zero</div>
+          <div class="stat-label">Backend servers. All data lives in your iCloud private container.</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">E2E</div>
+          <div class="stat-label">Every location record is end-to-end encrypted via CloudKit.</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">0 SDKs</div>
+          <div class="stat-label">No third-party analytics, ads, or tracking frameworks. Period.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="container">
+    <div class="section-label">Features</div>
+    <h2 class="section-title">Everything a parent needs.<br>Nothing more.</h2>
+    <p class="section-desc">Built exclusively for the Apple ecosystem. Native performance, native privacy, native trust.</p>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">&#x1F5FA;</div>
+        <div class="feature-title">Route History</div>
+        <div class="feature-desc">Day-by-day route timelines rendered on MapKit. See where your child has been, with timestamps and location source attribution.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#x1F4CD;</div>
+        <div class="feature-title">Geofence Alerts</div>
+        <div class="feature-desc">Drop a pin, set a radius. Get notified when your child arrives at or leaves school, home, or any safe zone you define.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#x231A;</div>
+        <div class="feature-title">Apple Watch</div>
+        <div class="feature-desc">Standalone watchOS companion. Location capture continues even when the iPhone is out of range. Syncs automatically.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#x1F512;</div>
+        <div class="feature-title">End-to-End Encrypted</div>
+        <div class="feature-desc">All location data is encrypted via CloudKit encryptedValues. We never see, process, or store your family's location data.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#x1F46A;</div>
+        <div class="feature-title">Family Sharing</div>
+        <div class="feature-desc">Seamlessly integrates with Apple Family Sharing. The Family Organizer manages all child profiles from a single dashboard.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#x1F514;</div>
+        <div class="feature-title">Transparency First</div>
+        <div class="feature-desc">Children 13+ get their own read-only route view. Mandatory setup notifications and weekly reminders ensure everyone knows what's shared.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works" style="background: var(--deep-slate); border-top: 1px solid rgba(0,245,255,0.06); border-bottom: 1px solid rgba(0,245,255,0.06);">
+  <div class="container">
+    <div class="section-label">Setup</div>
+    <h2 class="section-title">Up and running in under 3 minutes.</h2>
+    <p class="section-desc">No accounts to create. No email verification. No passwords. Just scan and go.</p>
+
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-title">Open HaloPath</div>
+        <div class="step-desc">Add a child profile on the parent device. HaloPath generates a time-limited, encrypted QR code that expires in 15 minutes.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-title">Scan on Child's Device</div>
+        <div class="step-desc">The child (or parent) scans the QR code on the child's iPhone or Apple Watch. A clear, transparent authorization screen explains exactly what will be shared.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-title">That's It</div>
+        <div class="step-desc">Route history starts flowing to the parent dashboard via encrypted CloudKit. The child's device confirms: "HaloPath is sharing your route history with Dad."</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRIVACY -->
+<section id="privacy">
+  <div class="container">
+    <div class="section-label">Privacy Architecture</div>
+    <h2 class="section-title">Built by someone who wouldn't<br>trust anything less.</h2>
+    <p class="section-desc">Enterprise-grade privacy architecture because that's the only architecture we'd accept for our own family.</p>
+
+    <div class="pillars-grid">
+      <div class="pillar-card">
+        <div class="pillar-header">
+          <span class="pillar-icon">&#x2601;</span>
+          <span class="pillar-title">No Backend Servers</span>
+        </div>
+        <div class="pillar-desc">HaloPath has no servers. Zero. All data flows exclusively through Apple's CloudKit private containers. Your location data never touches infrastructure we control.</div>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-header">
+          <span class="pillar-icon">&#x1F510;</span>
+          <span class="pillar-title">E2E Encryption</span>
+        </div>
+        <div class="pillar-desc">Every waypoint, geofence, and child profile is stored using CloudKit encryptedValues. The encryption keys live in your iCloud Keychain. We never possess them.</div>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-header">
+          <span class="pillar-icon">&#x1F6AB;</span>
+          <span class="pillar-title">Zero Telemetry</span>
+        </div>
+        <div class="pillar-desc">No analytics SDKs. No crash reporting frameworks. No ad networks. No Firebase. No Amplitude. Nothing. The binary is clean.</div>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-header">
+          <span class="pillar-icon">&#x1F34E;</span>
+          <span class="pillar-title">Apple-Native Only</span>
+        </div>
+        <div class="pillar-desc">CoreLocation, CloudKit, WatchConnectivity, FamilyControls. Every framework is Apple-native. No third-party dependencies that could introduce supply-chain risk.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="download" class="cta-section">
+  <div class="container">
+    <h2 class="cta-title">Your family's location data<br>belongs to your family.</h2>
+    <p class="cta-desc">Download HaloPath and take back control.</p>
+    <a class="cta-btn" href="#">
+       Download for Free
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-links">
+    <a href="#">Privacy Policy</a>
+    <a href="#">Terms of Service</a>
+    <a href="#">Support</a>
+  </div>
+  <p>&copy; 2026 42 Holdings. All rights reserved. HaloPath is not affiliated with Apple Inc.</p>
+</footer>
+
+</body>
+</html>
